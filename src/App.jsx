@@ -1,13 +1,26 @@
-import {useState} from 'react';
+import {useState, useEffect} from 'react';
 import "./App.css"
+import FormComponent from './components/FormComponent';
+import ListComponent from './components/ListComponent';
+import ClearButton from './components/ClearButton';
+import Header from './components/Header';
+import Footer from './components/Footer';
 
 
 
 function App(){
 
     const [texto,setTexto] = useState("")
-    const [tarefas, setTarefas] = useState([])
+    const [tarefas, setTarefas] = useState(() => {
+        const tarefasSalvas = localStorage.getItem("tarefas")
+        return tarefasSalvas ? JSON.parse(tarefasSalvas) : [] 
 
+    })
+
+    useEffect(() => {
+        localStorage.setItem("tarefas", JSON.stringify(tarefas))
+
+    }, [tarefas])
 
     function adicionarTarefa(){
 
@@ -56,22 +69,8 @@ function App(){
 
     return(
         <div className = 'container'>
-            <h1>Lista de Tarefas</h1>
-            <div  className = "formulario">
-            <input type = 'text' value = {texto} onChange = {(e) => setTexto(e.target.value)}
-            placeholder = 'Digite uma tarefa'
-            onKeyDown={(e) =>{
-                if (e.key === 'Enter'){
-                    adicionarTarefa();
-                }
-            }}
-            >
-
-            </input>
-
-            <button onClick = {adicionarTarefa}>Adicionar Tarefa</button>
-
-            </div>
+            <Header />
+            
 
             <p className = "digitado">Voce digitou: {texto}</p>
 
@@ -82,27 +81,26 @@ function App(){
                 <p className = "vazio">Nenhuma tarefa na lista</p>
             }
 
-            <ul className = "lista">
-                {tarefas.map((tarefa, index) => (
-                    <li className = "item" key = {index}>
-                        <span className={
-                            tarefa.concluida ? "concluida" : ""
-                        }>{tarefa.texto}</span>
-                        <div className = "acoes">
-                            <button onClick={() => concluirTarefa(index)}>
-                                {tarefa.concluida ? "Desmarcar" : "Concluir"}
-                            </button>
-                            <button onClick={() => removerTarefa(index)}>
-                                Remover
-                            </button>
-                        </div>
-                    </li>
-                ))}
-            </ul>
+            <FormComponent
+                texto = {texto}
+                adicionarTarefa = {adicionarTarefa}
+                setTexto = {setTexto}
+            
+            />
+            
+
+
+            <ListComponent
+                tarefas = {tarefas}
+                concluirTarefa = {concluirTarefa}
+                removerTarefa = {removerTarefa}
+            />
 
             <p> Total de tarefas: {tarefas.length}</p>
 
-            <button onClick={limparTarefas}>Apagar todas as tarefas</button>
+            <ClearButton limparTarefas={limparTarefas} />
+            
+            <Footer />
             
         </div>
     )
